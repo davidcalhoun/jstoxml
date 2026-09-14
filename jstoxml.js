@@ -54,7 +54,8 @@ const mapStr = (input = '', replacements = {}, contentMap) => {
             return input;
         }
 
-        const regexp = new RegExp(`(${Object.keys(replacements).join('|')})(?!(\\w|#)*;)`, 'g');
+        const escapedKeys = Object.keys(replacements).map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        const regexp = new RegExp(`(${escapedKeys.join('|')})(?!(\\w|#)*;)`, 'g');
         output = String(input).replace(regexp, (str, entity) => replacements[entity] || '');
     }
 
