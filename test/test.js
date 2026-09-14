@@ -435,6 +435,26 @@ describe('toXML', () => {
             assert.equal(result, expectedResult);
         });
 
+        ['contentReplacements', 'attributeReplacements'].forEach((option) => {
+            ['.', '*', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\', 'a.b', '(a|b)'].forEach((key) => {
+                it(`treats ${JSON.stringify(key)} as a literal ${option} key`, () => {
+                    const value = `before ${key} middle ${key} after &amp; < &`;
+                    const val =
+                        option === 'contentReplacements'
+                            ? { foo: value }
+                            : { _name: 'foo', _attrs: { a: value } };
+                    const config = { [option]: { [key]: 'REPLACED' } };
+                    const result = toXML(val, config);
+                    const expectedValue = 'before REPLACED middle REPLACED after &amp; &lt; &amp;';
+                    const expectedResult =
+                        option === 'contentReplacements'
+                            ? `<foo>${expectedValue}</foo>`
+                            : `<foo a="${expectedValue}"/>`;
+                    assert.equal(result, expectedResult);
+                });
+            });
+        });
+
         const entities = {
             '&': '&amp;',
             '<': '&lt;',
