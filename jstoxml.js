@@ -62,6 +62,12 @@ const mapStr = (input = '', replacements = {}, contentMap) => {
 };
 
 /**
+ * Tests whether a string contains a reserved character ("predefined entity").
+ * See https://www.w3.org/TR/xml/#sec-predefined-ent
+ */
+const hasReservedCharacter = str => /[<>&'"]/.test(str);
+
+/**
  * Maps an object or array of arribute keyval pairs to a string.
  * @example
  * getAttributeKeyVals({ foo: 'bar', baz: 'g' });
@@ -86,6 +92,10 @@ const getAttributeKeyVals = (attributes = {}, replacements, filter, outputExplic
             if (shouldFilterOut) {
                 return allAttributes;
             }
+        }
+
+        if (hasReservedCharacter(key)) {
+            throw new Error(`Invalid character detected in attribute name: ${key}`);
         }
 
         const replacedVal = replacements ? mapStr(val, replacements) : val;
@@ -263,8 +273,12 @@ export const toXML = (obj = {}, config = {}) => {
 
             // Special handling for comments, preserving preceding line breaks/indents.
             if (_name === '_comment') {
-                outputStr += `${preTag}<!-- ${_content} -->`;
+                outputStr += `${preTag}<!-- ${mapStr(_content, defaultEntityReplacements)} -->`;
                 break;
+            }
+
+            if (hasReservedCharacter(_name)) {
+                throw new Error(`Invalid character detected in tag name: : ${_name}`);
             }
 
             // Tag output.
