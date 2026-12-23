@@ -508,6 +508,28 @@ describe('toXML', () => {
             assert.equal(result, expectedResult);
         });
 
+        it(`throws on invalid/injected attribute name 1`, () => {
+            expect(() => toXML({ _name: "root", _content: "t", _attrs: { 'a="injected" b': "v" } })).toThrow();
+        });
+
+        it(`throws on invalid/injected attribute name 2`, () => {
+            expect(() => toXML({ _name: "root", _content: "t", _attrs: { "a><script>alert(1)</script><b": "text" } })).toThrow();
+        });
+
+        it(`throws on invalid/injected tag name 1`, () => {
+            expect(() => toXML({ _name: "root", _content: "t", _attrs: { 'a="injected" b': "v" } })).toThrow();
+        });
+
+        it(`throws on invalid/injected tag name 2`, () => {
+            expect(() => toXML({ root: { "a><script>alert(1)</script><b": "text" } })).toThrow();
+        });
+
+        it(`escapes injected comment`, () => {
+            const result = toXML({ root: { _comment: " x --><injected>owned</injected><!-- " } });
+            const expectedResult = '<root><!--  x --&gt;&lt;injected&gt;owned&lt;/injected&gt;&lt;!--  --></root>';
+            assert.equal(result, expectedResult);
+        });
+
         it(`turns off attributes contentReplacements`, () => {
             const val = {
                 _name: 'foo',

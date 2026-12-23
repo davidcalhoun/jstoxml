@@ -8,6 +8,8 @@ Everyone loves JSON, and more and more folks want to move that direction, but we
 
 This is inspired by [node-jsontoxml](https://github.com/soldair/node-jsontoxml), which was found to be a bit too rough around the edges. jstoxml attempts to fix that by being more flexible.
 
+Note: this library is not intended for XML validation.  It's up to implementers to input valid XML attribute names, etc.
+
 ### Requirements
 
 Node 16+ or a code bundler that understands ES Modules.
@@ -54,6 +56,11 @@ Output:
 | selfCloseTags         | `boolean`           | `true`                                                       | Whether tags should be self-closing.                                                                                                                                                    |
 
 ### Changelog
+
+#### Version 7.2.0
+
+* Now throws errors when encountering reserved characters (predefined entities) in tag names and attribute keys (thank you to security researcher HOCE66).
+* Now escapes characters in comments (thank you to security researcher HOCE66).
 
 #### Version 7.0.0
 
